@@ -1,0 +1,14 @@
+# Binaries
+nuribom-backend
+*.exe
+
+# Environment
+.env
+
+# Go
+vendor/
+
+# IDE
+.idea/
+.vscode/
+*.swp
