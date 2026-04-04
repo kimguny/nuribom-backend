@@ -24,10 +24,12 @@ import (
 )
 
 func main() {
+	// 1. 환경변수 로드
 	if err := godotenv.Load(); err != nil {
 		log.Fatal("Error loading .env file")
 	}
 
+	// 2. DB 연결
 	dsn := fmt.Sprintf(
 		"host=%s port=%s user=%s password=%s dbname=%s sslmode=%s",
 		os.Getenv("DB_HOST"),
@@ -49,22 +51,27 @@ func main() {
 	}
 	log.Println("Database connected")
 
+	// 3. sqlc 쿼리 초기화
 	queries := db.New(pool)
 
+	// 4. Fiber 앱 초기화
 	app := fiber.New(fiber.Config{
 		AppName: "Nuribom API v1",
 	})
 
-	app.Use(recover.New())
-	app.Use(logger.New())
+	// 5. 미들웨어 등록
+	app.Use(recover.New())  // 패닉 복구
+	app.Use(logger.New())   // 요청 로깅
 	app.Use(cors.New(cors.Config{
 		AllowOrigins: os.Getenv("ALLOWED_ORIGINS"),
 		AllowMethods: "GET,POST,PUT,DELETE",
 		AllowHeaders: "Origin,Content-Type,Accept,Authorization",
 	}))
 
+	// 6. 라우트 등록
 	api.RegisterRoutes(app, queries)
 
+	// 7. 서버 시작
 	port := os.Getenv("APP_PORT")
 	log.Printf("Server starting on port %s", port)
 	log.Fatal(app.Listen(":" + port))
